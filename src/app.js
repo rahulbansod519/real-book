@@ -39,7 +39,7 @@ const reader = new Reader($('#reader'), {
   },
 });
 
-if (api.platform === 'web') window.__reader = reader; // for inspection in the browser version
+window.__reader = reader; // for inspection and automated frame checks
 
 let progressTimer = 0;
 function saveProgress(page) {

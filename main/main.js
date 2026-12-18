@@ -199,6 +199,7 @@ async function runCapture(w) {
   w.webContents.on('console-message', (e) => console.log('[renderer]', e.message ?? ''));
   await new Promise((r) => ipcMain.once('renderer:ready', r));
   await wait(3000);
+  if (process.env.BOOK_FRAMES) return captureFrames(w, dir, wait);
   await shot('1-open.png');
   console.log('SIZES', JSON.stringify(await w.webContents.executeJavaScript('({inner: [innerWidth, innerHeight], screen: [screen.width, screen.height], fullClass: document.body.classList.contains("fullscreen")})')));
   const js = (code) => w.webContents.executeJavaScript(code);
@@ -222,5 +223,38 @@ async function runCapture(w) {
   console.log('FRAME_STATS', JSON.stringify(stats));
   await wait(600);
   console.log('STATE', JSON.stringify((({ settings, recents }) => ({ settings, recents: recents.map((r) => ({ title: r.title, lastPage: r.lastPage })) }))(state)));
+  app.quit();
+}
+
+// BOOK_FRAMES="0.1,0.5,0.9": freeze a keyboard turn at those time fractions and save full-resolution frames
+async function captureFrames(w, dir, wait) {
+  const js = (code) => w.webContents.executeJavaScript(code);
+  await js(`(async () => { __reader.goTo(Number(${JSON.stringify(process.env.BOOK_PAGE || '8')})); })()`);
+  await wait(1200);
+  await js("document.querySelector('#reader').classList.remove('chrome-on')");
+  await wait(400);
+  await fs.writeFile(path.join(dir, 'before.png'), (await w.webContents.capturePage()).toPNG());
+  const ks = process.env.BOOK_FRAMES.split(',').map(Number);
+  for (const k of ks) {
+    const info = await js(`(async () => {
+      const R = __reader, k = ${k}, dir = ${JSON.stringify(process.env.BOOK_DIR || 'next')};
+      const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+      R.finishNow();
+      const t = await R.prepare(dir); R.begin(t, 'bottom', 'drag');
+      const lift = (t.corner.y === 0 ? 1 : -1) * 0.025 * R.H, e = ease(k);
+      t.aim = { x: t.rest.x + (t.done.x - t.rest.x) * e, y: t.rest.y + (t.done.y - t.rest.y) * e + lift * Math.sin(Math.PI * e) };
+      t.m = { ...t.aim }; R.drawTurn();
+      document.querySelector('#reader').classList.remove('chrome-on');
+      const f = t.fold;
+      return { k, progress: +f.progress.toFixed(3), r: +f.r.toFixed(1), px: +f.px.toFixed(1), spineX: R.spineX, top: R.bookY, W: R.W, H: R.H };
+    })()`);
+    await wait(250);
+    const img = await w.webContents.capturePage();
+    await fs.writeFile(path.join(dir, `k${String(k).padStart(4, '0')}.png`), img.toPNG());
+    console.log('FRAME', JSON.stringify(info));
+  }
+  await js('__reader.turn && __reader.end(true)'); // commit the last turn: rest.png is the spread it lands on
+  await wait(600);
+  await fs.writeFile(path.join(dir, 'rest.png'), (await w.webContents.capturePage()).toPNG());
   app.quit();
 }
