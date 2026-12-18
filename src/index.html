@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:" />
+  <title>Real Book</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-view="shelf">
+  <div id="desk"></div>
+  <div id="vignette"></div>
+  <main id="shelf"></main>
+  <main id="reader"></main>
+  <div id="loading"><div class="spinner"></div><span>Opening…</span></div>
+  <div id="drop"><div>Drop to open</div></div>
+  <div id="tint"></div>
+  <div id="dim"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
