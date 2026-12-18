@@ -1,7 +1,7 @@
 {
   "name": "real-book",
   "productName": "Real Book",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read PDFs as a real, open book.",
   "type": "module",
   "main": "main/main.js",
