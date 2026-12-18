@@ -41,3 +41,7 @@ The top bar holds the paper tone (White, Cream, Sepia, Night), warmth (less
 blue light) and brightness. Your page in every book and your settings are
 saved automatically. A book is recognised by its contents, so it keeps its place
 even if you move the file.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

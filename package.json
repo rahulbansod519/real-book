@@ -52,5 +52,6 @@
     "pdf-lib": "^1.17.1",
     "vitest": "^5.1.2"
   },
-  "author": "Real Book"
+  "author": "Rahul Bansod",
+  "license": "MIT"
 }
